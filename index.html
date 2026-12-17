@@ -6,30 +6,44 @@
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Free, open-source alternatives to paid software">
 <title>kodalibre</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4ed8'/%3E%3Cpath d='M11 7v18M22 9l-10 8 10 8' fill='none' stroke='white' stroke-width='3.5'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%230b2266'/%3E%3Cstop offset='.6' stop-color='%236f9fe8'/%3E%3Cstop offset='1' stop-color='%23ffd6c4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='6' fill='url(%23g)'/%3E%3C/svg%3E">
 <style>
   :root {
     color-scheme: light dark;
-    --bg: #ffffff;
-    --surface: #eff4ff;
-    --text: #0f1b33;
-    --muted: #4c5a75;
-    --accent: #1d4ed8;
-    --hero: #1d4ed8;
-    --on-hero: #ffffff;
-    --on-hero-muted: #dbe6ff;
+    --bg: #fbfaff;
+    --surface: #ffffff;
+    --text: #131c36;
+    --muted: #55607c;
+    --line: #dfe3f0;
+    --accent: #2850b8;
+    --solid: #131c36;
+    --on-solid: #ffffff;
+    --sky:
+      radial-gradient(95% 72% at 50% 108%, #fff0e6, #ffd9cb 20%, #d9c6f3 42%, #93b6f3 66%, transparent),
+      linear-gradient(#0b2266, #2b62cf);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0b1120;
-      --surface: #151e33;
-      --text: #e8eefc;
-      --muted: #a3b0ca;
-      --accent: #8ab4ff;
-      --hero: #1e40af;
+      --bg: #0a0e1d;
+      --surface: #131930;
+      --text: #e7ebfa;
+      --muted: #a2acc9;
+      --line: #262f4d;
+      --accent: #9dbcff;
+      --solid: #e7ebfa;
+      --on-solid: #0a0e1d;
+      --sky-size: 410px 290px, 270px 370px, 330px 210px, 530px 310px, 100% 100%, 100% 100%;
+      --sky:
+        radial-gradient(1.5px 1.5px at 60px 110px, #fff, transparent),
+        radial-gradient(1px 1px at 190px 250px, #cfdcff, transparent),
+        radial-gradient(1px 1px at 300px 80px, #dfe6ff, transparent),
+        radial-gradient(2px 2px at 420px 270px, #fff, transparent),
+        radial-gradient(95% 72% at 50% 108%, #c98fa0, #8d6aa8 24%, #4a4b9e 48%, #22327a 70%, transparent),
+        linear-gradient(#04071a, #101e54);
     }
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body {
     margin: 0;
     background: var(--bg);
@@ -37,97 +51,139 @@
     font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   a { color: var(--accent); }
-  a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 4px; }
-  .wrap { max-width: 70rem; margin: 0 auto; padding: 0 1.5rem; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  h1:focus { outline: none; }
+  .wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.5rem; }
 
-  header { background: var(--hero); color: var(--on-hero); }
-  .top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding-top: 1.25rem;
+  header {
+    min-height: 12rem;
+    background: var(--sky);
+    background-size: var(--sky-size, auto);
+    color: #ffffff;
   }
-  .brand { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
-  .button {
-    padding: 0.55rem 1.15rem;
-    border-radius: 999px;
-    background: #ffffff;
-    color: #1d4ed8;
+  header.home { min-height: 34rem; }
+  .brand {
+    display: inline-block;
+    margin-top: 1.4rem;
+    color: inherit;
+    font-size: 1.15rem;
     font-weight: 600;
     text-decoration: none;
   }
-  .button:hover { background: #dbe6ff; }
-  .button:focus-visible { outline-color: #ffffff; border-radius: 999px; }
-  .hero { padding-top: clamp(4rem, 11vw, 8rem); padding-bottom: clamp(3.5rem, 9vw, 6.5rem); }
-  h1 {
-    margin: 0;
-    font-size: clamp(1.9rem, 8vw, 5rem);
-    font-weight: 700;
-    line-height: 1.08;
-    letter-spacing: -0.035em;
-  }
-  .tagline { margin: 1.25rem 0 0; color: var(--on-hero-muted); font-size: 1.25rem; }
+  header :focus-visible { outline-color: #ffffff; }
+  .hero { padding-top: 6rem; text-align: center; text-wrap: balance; }
+  h1 { margin: 0; font-size: clamp(1.75rem, 5vw, 2.5rem); font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; }
+  @media (max-width: 40rem) { .hero { padding-top: 3.5rem; } }
+  .hero h1 span { display: inline-block; }
+  .tagline { margin: 0.6rem 0 0; font-size: 1.1rem; }
 
-  main.wrap { padding-top: clamp(3rem, 7vw, 4.5rem); padding-bottom: 5rem; }
-  h2 { margin: 0 0 1.5rem; font-size: 2rem; line-height: 1.2; letter-spacing: -0.02em; }
-  #status { margin: 0; color: var(--muted); font-size: 1.1rem; }
+  main.wrap { padding-top: 3rem; padding-bottom: 6rem; }
+  h2 { margin: 0 0 1.25rem; font-size: 1.35rem; font-weight: 500; }
+  .note { margin: 0; color: var(--muted); }
   #projects {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-    gap: 1.25rem;
+    gap: 1rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
   .card {
+    position: relative;
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 1.6rem;
-    border-radius: 16px;
+    padding: 1.4rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
     background: var(--surface);
     overflow-wrap: anywhere;
+    transition: border-color 0.15s, box-shadow 0.15s;
   }
-  .card h3 { margin: 0; font-size: 1.3rem; line-height: 1.3; }
-  .card p { margin: 0.5rem 0 1.5rem; color: var(--muted); }
-  .meta, .links { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
-  .meta { margin-top: auto; font-size: 0.875rem; }
-  .links { margin-top: 0.9rem; font-weight: 600; }
+  .card:hover { border-color: var(--accent); box-shadow: 0 10px 30px -18px var(--accent); }
+  .card h3 { margin: 0; font-size: 1.1rem; font-weight: 600; }
+  .card h3 a { color: inherit; text-decoration: none; }
+  .card h3 a::after { content: ""; position: absolute; inset: 0; } /* Makes the whole card clickable. */
+  .card p { margin: 0.35rem 0 1.5rem; color: var(--muted); }
+  .meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-top: auto; color: var(--muted); font-size: 0.875rem; }
+
+  #project { max-width: 52rem; overflow-wrap: anywhere; }
+  .lead { margin: 0.6rem 0 1rem; color: var(--muted); font-size: 1.1rem; }
+  .back { display: inline-block; margin-bottom: 1.5rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.75rem 0 1rem; }
+  .button {
+    padding: 0.55rem 1.1rem;
+    border: 1px solid var(--solid);
+    border-radius: 6px;
+    background: var(--solid);
+    color: var(--on-solid);
+    font: inherit;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .button.plain { background: transparent; color: var(--text); border-color: var(--line); }
+  .button:hover { border-color: var(--accent); }
+  .clone {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.5rem 0.5rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+  }
+  .clone code { flex: 1; min-width: 0; }
+  code, pre { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.9em; }
+
+  .readme { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+  .readme :is(h1, h2, h3, h4, h5, h6) { margin: 2rem 0 0.75rem; font-size: 1.1rem; font-weight: 600; letter-spacing: 0; line-height: 1.3; }
+  .readme h1 { font-size: 1.6rem; }
+  .readme h2 { font-size: 1.35rem; }
+  .readme article > :first-child, .readme article > :first-child > :first-child { margin-top: 0; }
+  .readme .anchor { display: none; }
+  .readme img { max-width: 100%; height: auto; }
+  .readme pre { padding: 1rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); overflow-x: auto; overflow-wrap: normal; }
+  .readme table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; overflow-wrap: normal; }
+  .readme :is(th, td) { padding: 0.4rem 0.8rem; border: 1px solid var(--line); }
+  .readme blockquote { margin: 1rem 0; padding-left: 1rem; border-left: 3px solid var(--line); color: var(--muted); }
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap top">
-    <span class="brand">kodalibre</span>
-    <a class="button" href="https://github.com/kodalibre">View on GitHub</a>
-  </div>
-  <div class="wrap hero">
-    <h1>Software you own.<br>Not rent.</h1>
-    <p class="tagline">Free, open-source alternatives to paid software</p>
+<header class="home">
+  <div class="wrap">
+    <a class="brand" href="#/">kodalibre</a>
+    <div class="hero">
+      <h1><span>Software you own,</span> <span>not rent.</span></h1>
+      <p class="tagline">Free, open-source alternatives to paid software</p>
+    </div>
   </div>
 </header>
 
 <main class="wrap">
-  <section aria-labelledby="projects-title">
+  <section id="home" aria-labelledby="projects-title">
     <h2 id="projects-title">Projects</h2>
-    <p id="status" role="status">Loading projects…</p>
+    <p id="status" class="note" role="status">Loading projects…</p>
     <ul id="projects" role="list"></ul>
     <noscript><p>JavaScript is needed to list the projects here. <a href="https://github.com/kodalibre">See them on GitHub</a>.</p></noscript>
   </section>
+  <article id="project" hidden></article>
 </main>
 
 <script>
   const ORG_URL = "https://github.com/kodalibre";
-  const API_URL = "https://api.github.com/orgs/kodalibre/repos";
+  const API = "https://api.github.com";
   const PER_PAGE = 100;
   const EXCLUDED = [".github", "kodalibre.github.io"];
 
+  const headerEl = document.querySelector("header");
+  const heroEl = document.querySelector(".hero");
+  const homeEl = document.getElementById("home");
   const statusEl = document.getElementById("status");
   const listEl = document.getElementById("projects");
+  const projectEl = document.getElementById("project");
 
-  // Text always goes through textContent, so API data is never parsed as HTML.
+  // Names and descriptions always go through textContent, so they are never parsed as HTML.
   function element(tag, text, className) {
     const node = document.createElement(tag);
     if (text) node.textContent = text;
@@ -135,10 +191,15 @@
     return node;
   }
 
-  function link(text, href, label) {
-    const node = element("a", text);
+  function link(text, href, className) {
+    const node = element("a", text, className);
     node.href = href;
-    if (label) node.setAttribute("aria-label", label);
+    return node;
+  }
+
+  function loadError() {
+    const node = element("p", "Projects could not be loaded. ", "note");
+    node.append(link("See them on GitHub", ORG_URL), ".");
     return node;
   }
 
@@ -150,7 +211,7 @@
       const url = new URL(/^[a-z][a-z\d+.-]*:/i.test(value) ? value : "https://" + value);
       return ["http:", "https:"].includes(url.protocol) ? url.href : null;
     } catch {
-      return null; // Not a valid URL: the card simply has no website link.
+      return null; // Not a valid URL: the project simply has no website link.
     }
   }
 
@@ -159,60 +220,183 @@
     return license.spdx_id && license.spdx_id !== "NOASSERTION" ? license.spdx_id : license.name;
   }
 
-  function card(repo) {
-    const item = element("li", "", "card");
-    item.append(
-      element("h3", repo.name),
-      element("p", repo.description || "No description provided.")
-    );
-
-    const meta = element("div", "", "meta");
-    if (repo.language) meta.append(element("span", repo.language));
+  function meta(repo) {
+    const node = element("div", "", "meta");
+    if (repo.language) node.append(element("span", repo.language));
     const stars = repo.stargazers_count;
-    meta.append(
+    node.append(
       element("span", licenseName(repo.license)),
       element("span", `${stars.toLocaleString("en")} ${stars === 1 ? "star" : "stars"}`)
     );
+    return node;
+  }
 
-    const links = element("div", "", "links");
-    links.append(link("Source code", repo.html_url, `Source code of ${repo.name}`));
-    const website = websiteUrl(repo.homepage);
-    if (website) links.append(link("Website", website, `Website of ${repo.name}`));
-
-    item.append(meta, links);
+  function card(repo) {
+    const item = element("li", "", "card");
+    const title = element("h3");
+    title.append(link(repo.name, "#/" + encodeURIComponent(repo.name)));
+    item.append(title, element("p", repo.description || "No description provided."), meta(repo));
     return item;
   }
 
-  async function fetchRepos() {
+  function cloneBox(repo) {
+    const box = element("div", "", "clone");
+    const command = element("code", `git clone ${repo.clone_url}`);
+    const button = element("button", "Copy", "button plain");
+    button.type = "button";
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(command.textContent);
+        button.textContent = "Copied";
+      } catch (error) {
+        console.warn("Clipboard unavailable:", error);
+        getSelection().selectAllChildren(command);
+        button.textContent = "Press Ctrl+C";
+      }
+      setTimeout(() => { button.textContent = "Copy"; }, 2000);
+    });
+    box.append(command, button);
+    return box;
+  }
+
+  // The README is the only HTML inserted in the page. GitHub renders and sanitizes it.
+  async function fetchReadme(repo) {
+    const response = await fetch(`${API}/repos/${repo.full_name}/readme`, {
+      headers: { Accept: "application/vnd.github.html+json" },
+    });
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error(`GitHub API returned ${response.status}`);
+    const parsed = new DOMParser().parseFromString(await response.text(), "text/html");
+    const path = parsed.getElementById("readme")?.dataset.path || "README.md";
+
+    // Relative links and images point to files in the repo, not to this site.
+    const absolute = (value, view) => {
+      const root = `${repo.html_url}/${view}/HEAD/`;
+      return value.startsWith("/") && !value.startsWith("//")
+        ? root + value.slice(1)
+        : new URL(value, root + path).href;
+    };
+    for (const node of parsed.querySelectorAll("a[href]")) {
+      const href = node.getAttribute("href");
+      if (!href.startsWith("#")) node.href = absolute(href, "blob");
+    }
+    for (const node of parsed.querySelectorAll("img[src]")) {
+      node.src = absolute(node.getAttribute("src"), "raw");
+    }
+    for (const node of parsed.querySelectorAll("source[srcset]")) {
+      node.srcset = node.getAttribute("srcset").split(",").map((part) => {
+        const [url, ...size] = part.trim().split(/\s+/);
+        return [absolute(url, "raw"), ...size].join(" ");
+      }).join(", ");
+    }
+    return [...parsed.body.childNodes];
+  }
+
+  async function showReadme(repo, container) {
+    try {
+      const nodes = await fetchReadme(repo);
+      container.replaceChildren(...(nodes || [element("p", "This project has no README yet.", "note")]));
+    } catch (error) {
+      console.error("Could not load the README:", error);
+      const message = element("p", "The README could not be loaded. ", "note");
+      message.append(link("Read it on GitHub", repo.html_url), ".");
+      container.replaceChildren(message);
+    }
+  }
+
+  // "#section" links inside a README scroll the page instead of changing the route.
+  projectEl.addEventListener("click", (event) => {
+    const href = event.target.closest(".readme a")?.getAttribute("href");
+    if (!href?.startsWith("#")) return;
+    event.preventDefault();
+    const id = decodeURIComponent(href.slice(1));
+    const target = document.getElementById("user-content-" + id);
+    (target?.closest(".markdown-heading") || target)?.scrollIntoView();
+  });
+
+  function showProject(repo) {
+    const title = element("h1", repo ? repo.name : "Project not found");
+    title.tabIndex = -1;
+    projectEl.replaceChildren(link("← All projects", "#/", "back"), title);
+    document.title = `${title.textContent} · kodalibre`;
+
+    if (repo) {
+      const actions = element("div", "", "actions");
+      actions.append(link("View on GitHub", repo.html_url, "button"));
+      const website = websiteUrl(repo.homepage);
+      if (website) actions.append(link("Website", website, "button plain"));
+
+      const readme = element("div", "", "readme");
+      readme.append(element("p", "Loading README…", "note"));
+      projectEl.append(
+        element("p", repo.description || "No description provided.", "lead"),
+        meta(repo), actions, cloneBox(repo), readme
+      );
+      showReadme(repo, readme);
+    }
+    title.focus({ preventScroll: true });
+  }
+
+  async function fetchProjects() {
     const repos = [];
     for (let page = 1; ; page++) {
-      const response = await fetch(`${API_URL}?per_page=${PER_PAGE}&page=${page}`);
+      const response = await fetch(`${API}/orgs/kodalibre/repos?per_page=${PER_PAGE}&page=${page}`);
       if (!response.ok) throw new Error(`GitHub API returned ${response.status}`);
       const batch = await response.json();
       repos.push(...batch);
-      if (batch.length < PER_PAGE) return repos;
+      if (batch.length < PER_PAGE) break;
     }
+    return repos
+      .filter((repo) => !repo.fork && !repo.archived && !EXCLUDED.includes(repo.name.toLowerCase()))
+      .sort((a, b) => b.stargazers_count - a.stargazers_count || a.name.localeCompare(b.name));
   }
 
-  async function showProjects() {
+  // "#/name" shows a project, anything else shows the list.
+  function routeName() {
+    if (!location.hash.startsWith("#/")) return "";
     try {
-      const projects = (await fetchRepos())
-        .filter((repo) => !repo.fork && !repo.archived && !EXCLUDED.includes(repo.name.toLowerCase()))
-        .sort((a, b) => b.stargazers_count - a.stargazers_count || a.name.localeCompare(b.name));
-
-      if (projects.length === 0) {
-        statusEl.textContent = "No projects published yet. The first one is on its way.";
-        return;
-      }
-      listEl.append(...projects.map(card));
-      statusEl.hidden = true;
-    } catch (error) {
-      console.error("Could not load projects:", error);
-      statusEl.replaceChildren("Projects could not be loaded. ", link("See them on GitHub", ORG_URL), ".");
+      return decodeURIComponent(location.hash.slice(2));
+    } catch {
+      return location.hash.slice(2); // Malformed address: ends up as "Project not found".
     }
   }
 
-  showProjects();
+  const projectsLoaded = fetchProjects();
+
+  projectsLoaded.then((projects) => {
+    if (projects.length === 0) {
+      statusEl.textContent = "No projects published yet. The first one is on its way.";
+      return;
+    }
+    listEl.append(...projects.map(card));
+    statusEl.hidden = true;
+  }).catch((error) => {
+    console.error("Could not load projects:", error);
+    statusEl.replaceChildren(...loadError().childNodes);
+  });
+
+  async function route() {
+    const name = routeName();
+    headerEl.classList.toggle("home", !name);
+    heroEl.hidden = Boolean(name);
+    homeEl.hidden = Boolean(name);
+    projectEl.hidden = !name;
+    document.title = "kodalibre";
+    scrollTo(0, 0);
+    if (!name) return;
+
+    projectEl.replaceChildren(element("p", "Loading project…", "note"));
+    try {
+      const projects = await projectsLoaded;
+      if (routeName() !== name) return; // The visitor already moved on.
+      showProject(projects.find((repo) => repo.name.toLowerCase() === name.toLowerCase()));
+    } catch {
+      projectEl.replaceChildren(loadError()); // Already logged above.
+    }
+  }
+
+  addEventListener("hashchange", route);
+  route();
 </script>
 </body>
 </html>
