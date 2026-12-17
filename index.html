@@ -56,17 +56,16 @@
   .scene { position: relative; height: 13rem; background: #1a41a0; color: #ffffff; overflow: hidden; }
   .scene.home { height: 36rem; }
   .scene canvas { position: absolute; left: 0; bottom: 0; image-rendering: pixelated; }
-  .hero { position: relative; padding-top: 5.5rem; text-align: center; text-wrap: balance; }
+  .hero { position: relative; display: flex; flex-direction: column; height: 100%; padding-top: 5.5rem; text-align: center; text-wrap: balance; }
   h1 { margin: 0; font-size: clamp(2rem, 5.5vw, 3.1rem); font-weight: 500; line-height: 1.12; letter-spacing: -0.03em; }
-  .tagline { margin: 0.8rem 0 1.6rem; font-size: 1.15rem; }
+  .tagline { margin: 0.8rem 0 0; font-size: 1.15rem; }
   @media (max-width: 40rem) { .hero { padding-top: 3rem; } }
 
   main.wrap { padding-top: 3rem; padding-bottom: 6rem; }
   h2 { margin: 0 0 1.25rem; font-size: 1.35rem; font-weight: 500; }
   #search {
-    display: block;
     width: 100%;
-    margin-bottom: 1rem;
+    margin: auto 0 1.9rem; /* Sits on the water, at the bottom of the landscape. */
     padding: 0.85rem 1rem;
     border: 1px solid var(--line);
     border-radius: 0;
@@ -118,8 +117,6 @@
   }
   .button.plain { background: transparent; color: var(--text); border-color: var(--line); }
   .button:hover { border-color: var(--accent); }
-  .scene .button { border-color: #ffffff; background: #ffffff; color: #131c36; }
-  .scene .button:hover { background: #dfe8ff; }
   .scene :focus-visible { outline-color: #ffffff; }
   .clone {
     display: flex;
@@ -153,7 +150,7 @@
     <div class="wrap hero">
       <h1>Good software should be free.</h1>
       <p class="tagline">Open-source apps you can use, change and keep.</p>
-      <button class="button" id="browse" type="button">Browse projects</button>
+      <input id="search" type="search" placeholder="Search projects" aria-label="Search projects" autocomplete="off" hidden>
     </div>
   </div>
 </header>
@@ -161,7 +158,6 @@
 <main class="wrap">
   <section id="home" aria-labelledby="projects-title">
     <h2 id="projects-title">Projects</h2>
-    <input id="search" type="search" placeholder="Search projects" aria-label="Search projects" autocomplete="off" hidden>
     <p id="status" class="note" role="status">Loading projects…</p>
     <ul id="projects" role="list"></ul>
     <noscript><p>JavaScript is needed to list the projects here. <a href="https://github.com/kodalibre">See them on GitHub</a>.</p></noscript>
@@ -404,8 +400,6 @@
       projectEl.replaceChildren(loadError()); // Already logged above.
     }
   }
-
-  document.getElementById("browse").addEventListener("click", () => homeEl.scrollIntoView());
 
   addEventListener("hashchange", route);
   route();
