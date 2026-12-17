@@ -54,18 +54,17 @@
     text-decoration: none;
   }
   .scene { position: relative; height: 13rem; background: #1a41a0; color: #ffffff; overflow: hidden; }
-  .scene.home { height: 36rem; }
+  .scene.home { height: calc(100svh - 3.3rem); min-height: 34rem; } /* Fills the first screen. */
   .scene canvas { position: absolute; left: 0; bottom: 0; image-rendering: pixelated; }
-  .hero { position: relative; display: flex; flex-direction: column; height: 100%; padding-top: 5.5rem; text-align: center; text-wrap: balance; }
+  .hero { position: relative; display: flex; flex-direction: column; height: 100%; padding-top: clamp(3rem, 13svh, 9rem); text-align: center; text-wrap: balance; }
   h1 { margin: 0; font-size: clamp(2rem, 5.5vw, 3.1rem); font-weight: 500; line-height: 1.12; letter-spacing: -0.03em; }
   .tagline { margin: 0.8rem 0 0; font-size: 1.15rem; }
-  @media (max-width: 40rem) { .hero { padding-top: 3rem; } }
 
   main.wrap { padding-top: 3rem; padding-bottom: 6rem; }
   h2 { margin: 0 0 1.25rem; font-size: 1.35rem; font-weight: 500; }
+  .search { position: relative; margin: auto 0 max(1.75rem, 10svh - 2.5rem); color: var(--text); text-align: left; text-wrap: wrap; }
   #search {
     width: 100%;
-    margin: auto 0 1.9rem; /* Sits on the water, at the bottom of the landscape. */
     padding: 0.85rem 1rem;
     border: 1px solid var(--line);
     border-radius: 0;
@@ -73,6 +72,23 @@
     color: var(--text);
     font: inherit;
   }
+  #results {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    max-height: min(16rem, 38svh);
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    background: var(--surface);
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+  }
+  #results a { display: block; padding: 0.7rem 1rem; color: inherit; text-decoration: none; }
+  #results a + a { border-top: 1px solid var(--line); }
+  #results a:is(:hover, :focus) { background: var(--bg); color: var(--accent); outline: none; }
+  #results span { display: block; color: var(--muted); font-size: 0.9rem; }
+  #results .note { padding: 0.9rem 1rem; }
   #search::placeholder { color: var(--muted); opacity: 1; }
   .note { margin: 0; color: var(--muted); }
   #projects {
@@ -150,7 +166,10 @@
     <div class="wrap hero">
       <h1>Good software should be free.</h1>
       <p class="tagline">Open-source apps you can use, change and keep.</p>
-      <input id="search" type="search" placeholder="Search projects" aria-label="Search projects" autocomplete="off" hidden>
+      <div class="search" hidden>
+        <input id="search" type="search" placeholder="Search projects" aria-label="Search projects" autocomplete="off">
+        <div id="results" aria-live="polite" hidden></div>
+      </div>
     </div>
   </div>
 </header>
@@ -174,7 +193,9 @@
   const sceneEl = document.querySelector(".scene");
   const heroEl = document.querySelector(".hero");
   const homeEl = document.getElementById("home");
+  const searchBox = document.querySelector(".search");
   const searchEl = document.getElementById("search");
+  const resultsEl = document.getElementById("results");
   const statusEl = document.getElementById("status");
   const listEl = document.getElementById("projects");
   const projectEl = document.getElementById("project");
@@ -353,6 +374,55 @@
     }
   }
 
+  // Results show up in a menu while typing. The project list below is not affected.
+  function setUpSearch(projects) {
+    const entries = projects.map((repo) => {
+      const node = link(repo.name, "#/" + encodeURIComponent(repo.name));
+      if (repo.description) node.append(element("span", repo.description));
+      return { node, text: [repo.name, repo.description, repo.language].join(" ").toLowerCase() };
+    });
+    const close = () => { resultsEl.hidden = true; };
+    const update = () => {
+      const words = searchEl.value.toLowerCase().split(/\s+/);
+      const matches = entries.filter(({ text }) => words.every((word) => text.includes(word)));
+      resultsEl.replaceChildren(...(matches.length
+        ? matches.map(({ node }) => node)
+        : [element("p", "No projects match your search.", "note")]));
+      resultsEl.hidden = false;
+    };
+
+    for (const type of ["focus", "click", "input"]) searchEl.addEventListener(type, update);
+    resultsEl.addEventListener("click", (event) => {
+      if (!event.target.closest("a")) return;
+      searchEl.value = "";
+      close();
+    });
+    searchBox.addEventListener("keydown", (event) => {
+      const links = [...resultsEl.querySelectorAll("a")];
+      const index = links.indexOf(document.activeElement);
+      if (event.key === "Escape") {
+        event.preventDefault(); // Browsers clear the field, which would reopen the menu.
+        searchEl.focus();
+        close();
+      } else if (event.key === "Enter" && index < 0 && !resultsEl.hidden) {
+        links[0]?.click();
+      } else if (event.key === "ArrowDown" && !resultsEl.hidden) {
+        event.preventDefault();
+        links[Math.min(index + 1, links.length - 1)]?.focus();
+      } else if (event.key === "ArrowUp" && index >= 0) {
+        event.preventDefault();
+        (links[index - 1] || searchEl).focus();
+      }
+    });
+    document.addEventListener("pointerdown", (event) => {
+      if (!searchBox.contains(event.target)) close();
+    });
+    searchBox.addEventListener("focusout", (event) => {
+      if (event.relatedTarget && !searchBox.contains(event.relatedTarget)) close();
+    });
+    searchBox.hidden = false;
+  }
+
   const projectsLoaded = fetchProjects();
 
   projectsLoaded.then((projects) => {
@@ -360,22 +430,9 @@
       statusEl.textContent = "No projects published yet. The first one is on its way.";
       return;
     }
-    const cards = projects.map((repo) => ({
-      node: card(repo),
-      text: [repo.name, repo.description, repo.language].join(" ").toLowerCase(),
-    }));
-    listEl.append(...cards.map(({ node }) => node));
-
-    const filter = () => {
-      const words = searchEl.value.toLowerCase().split(/\s+/);
-      for (const { node, text } of cards) node.hidden = !words.every((word) => text.includes(word));
-      const found = cards.some(({ node }) => !node.hidden);
-      statusEl.textContent = found ? "" : "No projects match your search.";
-      statusEl.hidden = found;
-    };
-    searchEl.addEventListener("input", filter);
-    searchEl.hidden = false;
-    filter();
+    listEl.append(...projects.map(card));
+    statusEl.hidden = true;
+    setUpSearch(projects);
   }).catch((error) => {
     console.error("Could not load projects:", error);
     statusEl.replaceChildren(...loadError().childNodes);
@@ -437,10 +494,12 @@
     const random = (n) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
 
     function build() {
-      const size = sceneEl.clientWidth < 640 ? 4 : 6;
+      // Project pages show only the bottom of the landscape.
+      const fullHeight = sceneEl.classList.contains("home") ? sceneEl.clientHeight : 576;
+      const size = sceneEl.clientWidth < 640 ? 4 : Math.max(6, Math.round(fullHeight / 120));
       colors = dark.matches ? NIGHT : DAY;
       width = canvas.width = Math.ceil(sceneEl.clientWidth / size);
-      height = canvas.height = 576 / size; // Always full height: project pages show only the bottom.
+      height = canvas.height = Math.ceil(fullHeight / size);
       canvas.style.width = `${width * size}px`;
       canvas.style.height = `${height * size}px`;
       horizon = Math.round(height * 0.8);
