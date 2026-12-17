@@ -10,13 +10,16 @@
 <style>
   :root {
     color-scheme: light dark;
-    --bg: #f7f9f8;
+    --bg: #f9fbfa;
     --surface: #ffffff;
-    --text: #16211f;
+    --text: #141a19;
     --muted: #566461;
-    --border: #d9e0de;
+    --line: #dbe3e1;
     --accent: #0f766e;
-    --on-accent: #ffffff;
+    --accent-mid: #2dd4bf;
+    --accent-soft: #b5efe5;
+    --solid: #141a19;
+    --on-solid: #ffffff;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -24,9 +27,12 @@
       --surface: #18201f;
       --text: #e6edeb;
       --muted: #9daca8;
-      --border: #2c3836;
+      --line: #2c3836;
       --accent: #5eead4;
-      --on-accent: #08211d;
+      --accent-mid: #14a697;
+      --accent-soft: #174f49;
+      --solid: #5eead4;
+      --on-solid: #08211d;
     }
   }
   * { box-sizing: border-box; }
@@ -34,51 +40,84 @@
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 1rem/1.5 "Segoe UI Variable Text", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
-  header, main {
-    max-width: 68rem;
-    margin: 0 auto;
-    padding: 0 1.5rem;
-  }
-  header {
-    padding-top: clamp(3rem, 10vw, 6rem);
-    padding-bottom: clamp(2.5rem, 7vw, 4rem);
-  }
-  h1 {
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  h1, h2, h3 {
     margin: 0;
-    font-size: clamp(2.5rem, 8vw, 4rem);
-    line-height: 1.1;
-    letter-spacing: -0.035em;
+    font-family: "Segoe UI Variable Display", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-weight: 500;
   }
-  .tagline {
-    margin: 0.75rem 0 1.75rem;
-    color: var(--muted);
-    font-size: 1.2rem;
+
+  .bar { border-bottom: 1px solid var(--line); }
+  .bar div {
+    display: flex;
+    justify-content: space-between;
+    max-width: 80rem;
+    margin: 0 auto;
+    border: solid var(--line);
+    border-width: 0 1px;
   }
-  a { color: var(--accent); }
-  a:focus-visible {
-    outline: 3px solid var(--accent);
-    outline-offset: 3px;
-    border-radius: 4px;
+  .brand, .button { padding: 0.8rem 1.25rem; font-weight: 600; }
+  .brand { border-right: 1px solid var(--line); font-size: 1.1rem; line-height: 1.35; }
+  .button { background: var(--solid); color: var(--on-solid); text-decoration: none; }
+  .button:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+
+  .hero, main {
+    max-width: 80rem;
+    margin: 0 auto;
+    border: solid var(--line);
+    border-width: 0 1px;
   }
-  .button {
-    display: inline-block;
-    padding: 0.65rem 1.2rem;
-    border-radius: 8px;
-    background: var(--accent);
-    color: var(--on-accent);
-    font-weight: 600;
-    text-decoration: none;
+  .hero {
+    --cell: clamp(3.5rem, 9.5vw, 7.5rem);
+    position: relative;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    min-height: calc(var(--cell) * 5);
+    padding: 4rem 1.25rem calc(var(--cell) * 2);
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+    text-align: center;
   }
-  .button:hover { opacity: 0.88; }
-  main { padding-bottom: 5rem; }
-  h2 { margin: 0 0 1.25rem; font-size: 1.5rem; }
-  #status { margin: 0; color: var(--muted); }
+  .hero > * { position: relative; }
+  .hero .shapes {
+    position: absolute;
+    bottom: 0;
+    width: calc(var(--cell) * 2);
+    height: calc(var(--cell) * 5);
+    overflow: visible;
+  }
+  .shapes.left { left: 0; }
+  .shapes.right { right: 0; }
+  .shapes .rule { fill: none; stroke: var(--line); vector-effect: non-scaling-stroke; }
+  .strong { fill: var(--accent); }
+  .mid { fill: var(--accent-mid); }
+  .soft { fill: var(--accent-soft); }
+  @media (max-width: 64rem) { .shapes .rule, .shapes .wide { display: none; } }
+  .lock { width: 3.75rem; margin-bottom: 1.5rem; }
+  h1 {
+    font-size: clamp(2rem, 10.5vw, 6rem);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+  .tagline { margin: 1.5rem 0 0; color: var(--muted); font-size: 1.2rem; }
+
+  .intro { padding: clamp(3rem, 8vw, 5.5rem) 1.5rem 2.5rem; }
+  h2 { font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.1; letter-spacing: -0.03em; }
+  .intro p { margin: 0.6rem 0 0; color: var(--muted); font-size: 1.2rem; }
+  #status, noscript p {
+    margin: 0;
+    padding: 2rem 1.5rem 5rem;
+    border-top: 1px solid var(--line);
+    font-size: 1.1rem;
+  }
+  /* Cells overlap by 1px so neighbours share a single line. */
   #projects {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-    gap: 1.25rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -87,29 +126,59 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 1.4rem;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface);
+    min-height: 16rem;
+    margin: 0 -1px -1px 0;
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-left-width: 0;
     overflow-wrap: anywhere;
   }
-  .card h3 { margin: 0; font-size: 1.15rem; line-height: 1.35; }
-  .card p { margin: 0.5rem 0 1.25rem; color: var(--muted); }
-  .meta, .links { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
-  .meta { margin-top: auto; font-size: 0.875rem; }
+  .card:hover { background: var(--surface); }
+  .card h3 { font-size: 1.6rem; line-height: 1.2; letter-spacing: -0.02em; }
+  .card p { margin: 0.6rem 0 1.5rem; color: var(--muted); }
+  .meta, .links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; }
+  .meta { margin-top: auto; color: var(--muted); font-size: 0.875rem; }
   .links { margin-top: 0.9rem; font-weight: 600; }
+  .links a { color: var(--accent); text-decoration: none; }
+  .links a::after { content: " →"; }
+  .links a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
 </style>
 </head>
 <body>
 <header>
-  <h1>kodalibre</h1>
-  <p class="tagline">Free, open-source alternatives to paid software</p>
-  <a class="button" href="https://github.com/kodalibre">View on GitHub</a>
+  <div class="bar"><div>
+    <span class="brand">kodalibre</span>
+    <a class="button" href="https://github.com/kodalibre">View on GitHub</a>
+  </div></div>
+  <div class="hero">
+    <svg class="shapes left" viewBox="0 0 240 600" aria-hidden="true">
+      <path class="rule" d="M120-600V600M0 240H240M0 480H240M0 240A240 240 0 0 0 240 0"/>
+      <path class="soft" d="M0 480h120v120H0z"/>
+      <path class="strong" d="M0 360a120 120 0 0 1 120 120H0z"/>
+      <path class="mid" d="M180 480l60 60-60 60-60-60z"/>
+    </svg>
+    <svg class="shapes right" viewBox="0 0 240 600" aria-hidden="true">
+      <path class="rule" d="M120-600V600M0 120H240M0 480H240"/>
+      <path class="mid wide" d="M180 0l60 60-60 60-60-60z"/>
+      <path class="strong" d="M120 480h120v120H120z"/>
+      <path class="soft" d="M0 600a120 120 0 0 1 120-120v120z"/>
+    </svg>
+    <svg class="lock" viewBox="0 0 12 14" shape-rendering="crispEdges" aria-hidden="true">
+      <path class="mid" d="M3 0h6v1h1v6H8V2H4v3H2V1h1z"/>
+      <path class="strong" d="M1 7h10v7H1z"/>
+      <path class="soft" d="M5 9h2v3H5z"/>
+    </svg>
+    <h1>Software you own.<br>Not rent.</h1>
+    <p class="tagline">Free, open-source alternatives to paid software</p>
+  </div>
 </header>
 
 <main>
   <section aria-labelledby="projects-title">
-    <h2 id="projects-title">Projects</h2>
+    <div class="intro">
+      <h2 id="projects-title">Projects</h2>
+      <p>We build it. You keep it.</p>
+    </div>
     <p id="status" role="status">Loading projects…</p>
     <ul id="projects" role="list"></ul>
     <noscript><p>JavaScript is needed to list the projects here. <a href="https://github.com/kodalibre">See them on GitHub</a>.</p></noscript>
